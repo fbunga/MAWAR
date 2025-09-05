@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>In-Page Search</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+    input { padding: 6px; width: 70%; }
+    button { padding: 6px 10px; }
+    mark.searchHighlight { background: yellow; color: black; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h2>Search This Page</h2>
+<p>Type a word in the box below and click "Search" to highlight all matches in the text content.</p>
+
+<input type="text" id="searchBox" placeholder="Search this page...">
+<button onclick="findText()">Search</button>
+
+<div id="content">
+  <h3>Sample Content</h3>
+  <p>This is example placeholder content. You can replace this text with your own.</p>
+  <p>Try searching for words like <b>example</b>, <b>search</b>, or <b>content</b> to see how it works.</p>
+  <p>You can embed this page in Google Sites using the Embed → By URL feature once hosted on GitHub Pages.</p>
+</div>
+
+<script>
+function findText() {
+  // Remove old highlights
+  document.querySelectorAll("mark.searchHighlight").forEach(el => {
+    el.outerHTML = el.innerText;
+  });
+
+  const text = document.getElementById("searchBox").value.trim();
+  if (!text) return;
+
+  const regex = new RegExp(text, "gi");
+
+  function highlight(node) {
+    if (node.nodeType === 3) { // text node
+      const matches = node.nodeValue.match(regex);
+      if (matches) {
+        const span = document.createElement("span");
+        span.innerHTML = node.nodeValue.replace(regex, match => `<mark class="searchHighlight">${match}</mark>`);
+        node.parentNode.replaceChild(span, node);
+      }
+    } else if (node.nodeType === 1 && node.childNodes && !/(script|style)/i.test(node.tagName)) {
+      for (let i = 0; i < node.childNodes.length; i++) {
+        highlight(node.childNodes[i]);
+      }
+    }
+  }
+
+  highlight(document.getElementById("content"));
+}
+</script>
+
+</body>
+</html>
